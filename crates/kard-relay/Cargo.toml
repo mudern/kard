@@ -1,0 +1,51 @@
+[package]
+name = "kard-relay"
+description = "The kard relay: connection admission, authentication, routing, forwarding and limits"
+version.workspace = true
+edition.workspace = true
+# The workers-rs SDK (worker 0.9.0) needs 1.91. The rest of the workspace needs 1.88.
+rust-version = "1.91"
+
+[lib]
+# cdylib: the Worker module. rlib: the router, for native tests.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Verifies signatures and parses public identities and packet headers. Built
+# without the `secret` feature: no HPKE, no private key, no decryption.
+kard-core = { path = "../kard-core", default-features = false }
+# The frame codec and the access-token rules. Without the `ws` feature, so no
+# socket, no TLS stack and no async runtime reaches the Worker.
+kard-transport = { path = "../kard-transport", default-features = false }
+
+# Only the Worker entry point needs the SDK, so native tests never compile it.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# The official workers-rs SDK. No optional feature is enabled.
+worker = "=0.9.0"
+# Nonces for the authentication challenge: the only randomness the relay draws.
+getrandom = { version = "=0.4.4", default-features = false, features = ["wasm_js"] }
+
+[dev-dependencies]
+# Tests use real identities and real proofs, and drive the router from real
+# WebSocket clients.
+kard-core = { path = "../kard-core", features = ["secret"] }
+kard-transport = { path = "../kard-transport", features = ["ws"] }
+futures-util = { version = "=0.3.34", default-features = false, features = [
+    "sink",
+    "std",
+] }
+rand_core = "=0.10.1"
+tokio = { version = "=1.54.2", default-features = false, features = [
+    "io-util",
+    "macros",
+    "net",
+    "rt-multi-thread",
+    "sync",
+    "time",
+] }
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = [
+    "handshake",
+] }
+
+[lints]
+workspace = true

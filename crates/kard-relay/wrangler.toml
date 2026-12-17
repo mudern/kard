@@ -1,0 +1,36 @@
+# The kard relay Worker. The deployment steps are in the project README.
+name = "kard-relay"
+main = "build/worker/shim.mjs"
+
+# A date the installed wrangler knows. Raise it deliberately, never by habit:
+# a newer runtime behaviour is a change to a relay that routes messages.
+compatibility_date = "2026-10-01"
+
+# Routes live in the Durable Object's memory only. Workers Logs stay off: they
+# would record request data that the relay has no business keeping.
+[observability]
+enabled = false
+
+[build]
+# `cargo install worker-build` once. The build runs for `wrangler dev` and
+# `wrangler deploy` alike.
+command = "worker-build --release"
+
+[durable_objects]
+bindings = [{ name = "RELAY", class_name = "Relay" }]
+
+[[migrations]]
+tag = "v1"
+# SQLite-backed, as the platform requires for new classes. Nothing is ever
+# written to it.
+new_sqlite_classes = ["Relay"]
+
+[vars]
+# Replace this placeholder with the URL used by clients before deploying.
+# Local tests override it with ws://localhost:8787/v1/ws.
+KARD_ENDPOINT = "wss://relay.example.invalid/v1/ws"
+
+# A private relay also needs an access token, as a secret:
+#   wrangler deploy --secrets-file <file.json>   (deployment instructions in README.md)
+#   KARD_ACCESS_TOKEN=... in a .dev.vars file     (local development)
+# Without one the relay is open to anyone who can reach it.

@@ -1,0 +1,2 @@
+# The generated golden file is compared byte for byte, including line endings.
+crates/kard-core/vectors/*.txt text eol=lf

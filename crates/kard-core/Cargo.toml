@@ -1,0 +1,41 @@
+[package]
+name = "kard-core"
+description = "Public-key identities, dual signatures, hybrid encryption and the kard v1 packet format"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+# Private-key operations: identity generation, signing, sealing and opening.
+# On by default so that `cargo test -p kard-core` exercises everything.
+#
+# The relay builds with `default-features = false`, which leaves only public
+# identity parsing and signature verification, and drops `hpke` from its tree
+# entirely.
+default = ["secret"]
+secret = ["dep:hpke", "dep:rand_core"]
+
+[dependencies]
+# Verification is always available; signing needs the same code, only a key.
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = [
+    "fast",
+    "zeroize",
+] }
+# Only the portable ML-DSA-65 instantiation is compiled in.
+libcrux-ml-dsa = { version = "=0.0.13", default-features = false, features = [
+    "mldsa65",
+] }
+sha3 = { version = "=0.12.0", default-features = false }
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+# X-Wing (X25519 + ML-KEM-768), HPKE Base mode, HKDF-SHA256, ChaCha20-Poly1305.
+# No `getrandom`: randomness is always injected by the caller.
+hpke = { version = "=0.15.2", default-features = false, features = [
+    "alloc",
+    "chacha",
+    "x25519",
+    "mlkem",
+], optional = true }
+rand_core = { version = "=0.10.1", default-features = false, optional = true }
+
+[lints]
+workspace = true

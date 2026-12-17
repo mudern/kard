@@ -1,0 +1,21 @@
+/target
+/build
+# Local state of `wrangler dev`, wherever it is run from.
+.wrangler/
+# Wrangler itself, once `npm ci` has been run in crates/kard-relay.
+node_modules/
+__pycache__/
+*.key
+*.pub
+/crates/kard-relay/build
+# Local secrets for `wrangler dev`. Never commit a real one.
+.dev.vars
+
+# Identity configs can contain private keys, tokens and proxy credentials.
+*.config
+*.conf
+*.token
+*.secrets.json
+.env
+.env.*
+/dist/

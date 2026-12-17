@@ -1,0 +1,34 @@
+[package]
+name = "kard-cli"
+description = "The kard command line client: identity files and a line-based session over a relay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "kard"
+path = "src/main.rs"
+
+[dependencies]
+kard-core = { path = "../kard-core" }
+# What a client does that is not about how it looks: the session, the way to a
+# relay, and the identity files.
+kard-client = { path = "../kard-client" }
+# Only the trait that names the random source the session seals with.
+rand_core = { version = "=0.10.1", default-features = false }
+# The runtime, for `#[tokio::main]` and the channels between the thread that
+# reads, the session and the task that prints.
+tokio = { version = "=1.54.2", default-features = false, features = [
+    "macros",
+    "rt",
+    "sync",
+] }
+
+[dev-dependencies]
+# The session's tests answer as a relay would, with the transport's own errors
+# and statuses, and wait on things.
+kard-transport = { path = "../kard-transport" }
+tokio = { version = "=1.54.2", default-features = false, features = ["time", "test-util"] }
+
+[lints]
+workspace = true

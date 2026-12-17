@@ -1,0 +1,50 @@
+[package]
+name = "kard-tui"
+description = "The kard terminal client: conversations, and the settings a connection needs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "kard-tui"
+path = "src/main.rs"
+
+[dependencies]
+kard-core = { path = "../kard-core" }
+# What a client does that is not about how it looks: the session, the way to a
+# relay, the identity files, and what may reach a screen.
+kard-client = { path = "../kard-client" }
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock"] }
+# The screen and the keys. Only the crossterm backend, and no macros, palette or
+# calendar: this crate is the only one that has them, and nothing below it knows
+# of them.
+ratatui = { version = "=0.30.2", default-features = false, features = ["crossterm"] }
+# To wrap a message to a pane's width, grapheme by grapheme: ratatui's own
+# wrapping breaks only at spaces, and Chinese has none. Both are already among
+# ratatui's dependencies, so nothing new comes in with them.
+unicode-segmentation = { version = "=1.14.0", default-features = false }
+unicode-width = { version = "=0.2.3", default-features = false }
+# Keys as they are pressed, pastes as pastes, and the keys as a stream the
+# runtime can wait on with the session.
+crossterm = { version = "=0.29.0", default-features = false, features = [
+    "bracketed-paste",
+    "events",
+    "event-stream",
+] }
+# Only `StreamExt`, to read the terminal's events one at a time.
+futures-util = { version = "=0.3.34", default-features = false }
+# The runtime the session runs on, and the tick that counts a wait down.
+tokio = { version = "=1.54.2", default-features = false, features = [
+    "macros",
+    "rt",
+    "sync",
+    "time",
+] }
+
+[dev-dependencies]
+# The tests make identities with a random source of their own.
+rand_core = { version = "=0.10.1", default-features = false }
+
+[lints]
+workspace = true

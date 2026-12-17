@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/kard-core",
+    "crates/kard-transport",
+    "crates/kard-relay",
+    "crates/kard-client",
+    "crates/kard-cli",
+    "crates/kard-tui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# Highest MSRV among the pinned crypto dependencies (libcrux-ml-dsa 0.0.13).
+rust-version = "1.88"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Panicking on attacker-controlled input is a remote crash; every parse must return an error.
+panic = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+# Debug info only. Stripping symbols would also remove the Wasm section that
+# tells wasm-bindgen which target features are on, and it warns about that.
+# The Worker is stripped by `wasm-opt`; the CLI keeps its symbol names.
+strip = "debuginfo"

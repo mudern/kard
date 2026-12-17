@@ -1,0 +1,32 @@
+[package]
+name = "kard-client"
+description = "What every kard client needs: one identity's session over one relay, identity files, and what may reach a screen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+kard-core = { path = "../kard-core" }
+kard-transport = { path = "../kard-transport" }
+# The operating system's random source, for identity generation, sealing,
+# binding proofs and the jitter in reconnect waits. It is what kard-core's
+# fallible random source is in practice; there is nothing to reuse for that.
+getrandom = { version = "=0.4.4", default-features = false, features = [
+    "sys_rng",
+] }
+# Only the trait that names a random source for kard-core (kard-core does not
+# re-export it, and tests supply their own source).
+rand_core = { version = "=0.10.1", default-features = false }
+# The runtime kard-transport's WebSocket client needs. `macros` is for the
+# session's `select!`; `rt` is what `tokio::spawn` needs.
+tokio = { version = "=1.54.2", default-features = false, features = [
+    "macros",
+    "rt",
+    "sync",
+    "time",
+] }
+# Wipes the buffers that held a private key file or an access token.
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+
+[lints]
+workspace = true

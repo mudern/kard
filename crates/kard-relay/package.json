@@ -1,0 +1,8 @@
+{
+  "name": "kard-relay",
+  "private": true,
+  "description": "The kard relay, a Cloudflare Worker. Pins the deployment tooling; the Worker itself is Rust, built by worker-build (see wrangler.toml).",
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}
